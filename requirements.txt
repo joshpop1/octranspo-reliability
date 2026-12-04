@@ -1,0 +1,4 @@
+requests
+gtfs-realtime-bindings
+python-dotenv
+tzdata

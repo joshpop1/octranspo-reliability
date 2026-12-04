@@ -1,0 +1,8 @@
+[Unit]
+Description=Check that the OC Transpo collector is still saving data
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/octranspo-tracker
+ExecStart=/home/ubuntu/octranspo-tracker/.venv/bin/python deploy/healthcheck.py

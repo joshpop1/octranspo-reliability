@@ -1,0 +1,16 @@
+[Unit]
+Description=OC Transpo GTFS-RT collector
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/octranspo-tracker
+ExecStart=/home/ubuntu/octranspo-tracker/.venv/bin/python collector.py
+Restart=always
+RestartSec=30
+# print logs right away instead of buffering them
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
