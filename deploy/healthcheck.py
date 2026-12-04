@@ -5,6 +5,10 @@ than STALE_MINUTES, or the disk is nearly full, it sends a push notification
 through ntfy.sh (free, no account). Set NTFY_TOPIC in .env and subscribe to that
 topic in the ntfy phone app. It alerts once when something breaks and once when it
 recovers, so you don't get a notification every 30 minutes.
+
+It also pings healthchecks.io (HC_PING_URL in .env) on every run. That service alerts
+you if the pings stop, which covers the case where the whole server is down and this
+script can't run at all.
 """
 import os
 import shutil
@@ -22,6 +26,7 @@ FLAG = HERE / "data" / ".alert_active"
 STALE_MINUTES = 20
 MIN_FREE_GB = 3
 TOPIC = os.environ.get("NTFY_TOPIC")
+HC_PING_URL = os.environ.get("HC_PING_URL")
 
 
 def problems():
@@ -56,8 +61,20 @@ def notify(title, msg, priority="default"):
     )
 
 
+def ping_healthchecks(found):
+    """Tell healthchecks.io we're alive: /fail if something is wrong."""
+    if not HC_PING_URL:
+        return
+    url = HC_PING_URL + ("/fail" if found else "")
+    try:
+        requests.post(url, data="; ".join(found).encode() or b"OK", timeout=15)
+    except Exception as e:
+        print(f"healthchecks.io ping failed: {e}")
+
+
 def main():
     found = problems()
+    ping_healthchecks(found)
     if found and not FLAG.exists():
         notify("OC Transpo collector problem", "; ".join(found), priority="high")
         FLAG.touch()
